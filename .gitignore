@@ -1,0 +1,35 @@
+# Dependencias
+node_modules/
+p-lock/
+
+# Build output
+/dist/
+/dist-ssr/
+
+# Environment variables
+.env*
+.local*
+
+# Credenciales (nunca subir)
+.git-credentials
+.netrc
+*.pat
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# PWA
+/service-worker.js
+/manifest.json
+
+# Logs
+*.log
+
+# Testing
+.coverage/
+
+# Binary trees
+.packages/
