@@ -6,12 +6,12 @@ Una Progressive Web App (PWA) personal para análisis financiero, gratuita y de 
 Se ejecuta **localmente en tu PC**: no necesita Cloudflare ni ningún hosting de pago.
 
 ### Características Principales
-- Gráficos de velas con `lightweight-charts`: forex, futuros, índices, bonos, cripto y materias primas
+- Gráficos de velas con `lightweight-charts` y **datos reales** (Binance para cripto, Yahoo Finance para forex/índices/materias primas), con fallback simulado si falla la conexión
 - Indicadores reales calculados en el cliente: SMA, EMA, RSI, MACD, Bandas de Bollinger, VWAP y ATR
 - Herramientas de dibujo: línea de tendencia, nivel horizontal y zonas
 - Simulador de estrategias con backtest sobre precios reales de las señales
 - Editor Pine Script v5 con ejecución simulada y generación asistida
-- Análisis de mercado (modo demo; introduce tu clave de Gemini en Configuración)
+- Análisis de mercado con **Gemini real**: introduce tu clave en Configuración (se guarda solo en tu navegador)
 - Layouts guardados en `localStorage` e instalación como PWA
 - Diseño futurista, sin suscripciones
 
@@ -47,7 +47,7 @@ Abre **http://localhost:3000** en tu navegador.
 - `npm run preview` - Previsualizar el build de producción
 
 ### Estado de la integración con Gemini
-El repo no contiene claves API. Las llamadas a Gemini funcionan en **modo demo** (respuestas simuladas) para que la app sea completamente funcional sin credenciales. Para conectar tu propia clave de forma real, edita `src/services/gemini-service.js` y `vite.config.js` (middleware `/api/*`).
+El repo **no contiene claves API**. Introduce tu clave de Google AI Studio en la página **Configuración**; se guarda en `localStorage` y se envía en cada petición al middleware `/api/*` de `vite.config.js`, que llama a Gemini real. Sin clave, la app usa respuestas simuladas para seguir siendo funcional. La ejecución real de Pine Script sigue pendiente (la compilación actual es simulada).
 
 ---
 

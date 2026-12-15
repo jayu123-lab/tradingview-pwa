@@ -6,13 +6,13 @@ Una Progressive Web App (PWA) personal para análisis financiero, gratuita y de 
 
 ## ✨ Características Principales
 
-1. **Gráficos de velas** con `lightweight-charts`: futuros, forex, índices, bonos, cripto y materias primas
+1. **Gráficos de velas** con `lightweight-charts` y datos reales (Binance + Yahoo Finance), con fallback simulado
 2. **Herramientas de dibujo**: línea de tendencia, niveles horizontales y zonas
 3. **Personalización**: temas, layouts guardados en `localStorage`
 4. **Indicadores reales**: SMA, EMA, RSI, MACD, Bandas de Bollinger, VWAP y ATR
 5. **Simulador de estrategias** con backtest sobre precios de señales reales
 6. **Editor Pine Script v5** con ejecución simulada y generación asistida
-7. **Análisis de mercado** en modo demo ( configurable con tu clave de Gemini )
+7. **Análisis de mercado con Gemini real** (configura tu clave en Configuración)
 8. **Diseño futurista** e instalable como PWA
 9. **Sin secretos en el código**: la clave se introduce en la UI y vive en tu navegador
 
@@ -64,7 +64,7 @@ No hay que crear `.env`: la clave de Gemini (si la usas) se introduce en **Confi
 
 ### API Key de Gemini
 
-El repo no incluye claves. Las respuestas de IA funcionan en **modo demo** sin credenciales. Para conectar tu propia clave de forma real, edita `src/services/gemini-service.js` y el middleware `/api/*` en `vite.config.js`.
+El repo no incluye claves. Introduce tu clave de Google AI Studio en **Configuración**: se guarda en `localStorage` y el middleware `/api/*` en `vite.config.js` la usa para llamar a Gemini real. Sin clave, las respuestas son simuladas.
 
 ### Símbolos Personalizados
 
