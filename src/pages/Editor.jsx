@@ -39,14 +39,20 @@ hline(30, 'Sobreventa', color=color.green, linewidth=2)`;
       const response = await fetch('/api/gemini-pine', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ description, indicatorType: 'custom' })
+        body: JSON.stringify({
+          description,
+          indicatorType: 'custom',
+          apiKey: localStorage.getItem('gemini_api_key') || ''
+        })
       });
       
       const result = await response.json();
       if (result.code) {
         setGeneratedCode(result.code);
         setCode(result.code); // Reemplazar código actual
-        setOutput('Código generado exitosamente');
+        setOutput(result.demo
+          ? 'Código de ejemplo generado (modo demo). Configura tu API key en Configuración para usar Gemini real.'
+          : `Código generado con Gemini real${result.model ? ' (' + result.model + ')' : ''}.`);
       } else {
         setOutput(result.error || 'Error desconocido');
       }

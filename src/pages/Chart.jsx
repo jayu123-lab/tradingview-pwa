@@ -230,6 +230,7 @@ function ChartPage() {
   const [savedLayouts, setSavedLayouts] = useState([]);
   const [ready, setReady] = useState(false);
   const [message, setMessage] = useState('');
+  const [dataSource, setDataSource] = useState('Cargando...');
 
   const rebuildIndicators = useCallback((inds) => {
     const overlays = seriesRef.current.overlays || [];
@@ -374,18 +375,34 @@ function ChartPage() {
     };
   }, []);
 
-  // Cargar datos cuando cambia símbolo o timeframe
+  // Cargar datos cuando cambia símbolo o timeframe (real, con fallback simulado)
   useEffect(() => {
     if (!ready) return;
-    const candles = generateCandles(symbol, timeframe);
-    dataRef.current = candles;
-    seriesRef.current.candles?.setData(candles);
-    seriesRef.current.volume?.setData(candles.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? '#0e3a33' : '#3a1518' })));
-    chartsRef.current.main?.timeScale().fitContent();
-    renderOscillators(activeIndicators, candles);
-    rebuildIndicators(activeIndicators);
-    redrawDrawings(drawings);
-    setLegend(candles[candles.length - 1]);
+    let cancelled = false;
+
+    const applyCandles = (candles, source) => {
+      if (cancelled || !candles || candles.length < 2) return;
+      dataRef.current = candles;
+      seriesRef.current.candles?.setData(candles);
+      seriesRef.current.volume?.setData(candles.map(c => ({ time: c.time, value: c.volume, color: c.close >= c.open ? '#0e3a33' : '#3a1518' })));
+      chartsRef.current.main?.timeScale().fitContent();
+      renderOscillators(activeIndicators, candles);
+      rebuildIndicators(activeIndicators);
+      redrawDrawings(drawings);
+      setLegend(candles[candles.length - 1]);
+      setDataSource(source);
+    };
+
+    setDataSource('Cargando datos reales...');
+    fetch(`/api/chart-data?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(timeframe)}`)
+      .then(r => r.json())
+      .then(data => {
+        if (data?.candles?.length >= 2) applyCandles(data.candles, data.source || 'API');
+        else throw new Error('respuesta vacía');
+      })
+      .catch(() => applyCandles(generateCandles(symbol, timeframe), 'Simulado (sin conexión)'));
+
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [symbol, timeframe, ready]);
 
@@ -502,6 +519,7 @@ function ChartPage() {
               {TIMEFRAMES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </label>
+          <span className="data-source" title="Origen de los datos">● {dataSource}</span>
           <div className="chart-legend">
             {legend ? (
               <>
