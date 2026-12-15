@@ -107,132 +107,101 @@ function StrategySimulator() {
   // Generar señales basadas en la estrategia
   const generateSignals = (candles, strategy) => {
     const { indicator, parameters } = strategy;
-    const { signals = [] } = strategy;
     const newSignals = [];
-    
+
     switch (indicator) {
-      case 'RSI':
+      case 'RSI': {
         const { period: rsiPeriod = 14, oversold = 30, overbought = 70 } = parameters;
-        for (let i = rsiPeriod; i < candles.length; i++) {
-          // Simular RSI - en producción usarías una librería real
-          const rsi = 50 + (Math.random() - 0.5) * 30; // RSI entre 20-80
-          
-          if (rsi < oversold && candles[i - 1].close > candles[i - 1].open) {
-            // Señal de compra (RSI salió de sobreventa)
-            newSignals.push({
-              index: i,
-              type: 'buy',
-              price: candles[i].close,
-              time: candles[i].time,
-              reason: 'RSI oversold'
-            });
-          } else if (rsi > overbought && candles[i - 1].close < candles[i - 1].open) {
-            // Señal de venta (RSI salió de sobrecompra)
-            newSignals.push({
-              index: i,
-              type: 'sell',
-              price: candles[i].close,
-              time: candles[i].time,
-              reason: 'RSI overbought'
-            });
+        // RSI simulado con media móvil suavizada para evitar ruido extremo
+        let prevRsi = 50;
+        for (let i = 1; i < candles.length; i++) {
+          const change = (candles[i].close - candles[i - 1].close) / candles[i - 1].close;
+          const rsi = Math.max(2, Math.min(98, prevRsi + change * 900));
+          if (prevRsi < oversold && rsi >= oversold) {
+            newSignals.push({ index: i, type: 'buy', price: candles[i].close, time: candles[i].time, reason: 'RSI salió de sobreventa' });
+          } else if (prevRsi > overbought && rsi <= overbought) {
+            newSignals.push({ index: i, type: 'sell', price: candles[i].close, time: candles[i].time, reason: 'RSI salió de sobrecompra' });
           }
+          prevRsi = rsi;
         }
         break;
-        
-      case 'MACD':
-        const { fast: fastPeriod = 12, slow: slowPeriod = 26, signal: signalPeriod = 9 } = parameters;
-        for (let i = slowPeriod; i < candles.length; i++) {
-          // Simular MACD
-          const macdLine = Math.random() * 2 - 1; // -1 a 1
-          const signalLine = Math.random() * 2 - 1;
-          
-          if (macdLine > signalLine && (i === slowPeriod || macdLine <= signalLine)) {
-            newSignals.push({
-              index: i,
-              type: 'buy',
-              price: candles[i].close,
-              time: candles[i].time,
-              reason: 'MACD crossover'
-            });
-          } else if (macdLine < signalLine && (i === slowPeriod || macdLine >= signalLine)) {
-            newSignals.push({
-              index: i,
-              type: 'sell',
-              price: candles[i].close,
-              time: candles[i].time,
-              reason: 'MACD crossover reverse'
-            });
+      }
+
+      case 'MACD': {
+        let prevDiff = 0;
+        for (let i = 1; i < candles.length; i++) {
+          const fast = emaSimple(candles.slice(0, i + 1).map(c => c.close), 12);
+          const slow = emaSimple(candles.slice(0, i + 1).map(c => c.close), 26);
+          const diff = fast - slow;
+          if (prevDiff <= 0 && diff > 0) {
+            newSignals.push({ index: i, type: 'buy', price: candles[i].close, time: candles[i].time, reason: 'MACD cruzó al alza' });
+          } else if (prevDiff >= 0 && diff < 0) {
+            newSignals.push({ index: i, type: 'sell', price: candles[i].close, time: candles[i].time, reason: 'MACD cruzó a la baja' });
           }
+          prevDiff = diff;
         }
         break;
-        
-      case 'SMA':
+      }
+
+      case 'SMA': {
         const { fastPeriod: fastMa = 10, slowPeriod: slowMa = 20 } = parameters;
+        let prevDiff = 0;
         for (let i = slowMa; i < candles.length; i++) {
-          // Calcular SMAs simples
           const fastSum = candles.slice(i - fastMa, i).reduce((sum, c) => sum + c.close, 0);
           const slowSum = candles.slice(i - slowMa, i).reduce((sum, c) => sum + c.close, 0);
-          const fastAvg = fastSum / fastMa;
-          const slowAvg = slowSum / slowMa;
-          
-          if (fastAvg > slowAvg && (i === slowMa || fastAvg <= slowAvg)) {
-            newSignals.push({
-              index: i,
-              type: 'buy',
-              price: candles[i].close,
-              time: candles[i].time,
-              reason: 'SMA crossover'
-            });
-          } else if (fastAvg < slowAvg && (i === slowMa || fastAvg >= slowAvg)) {
-            newSignals.push({
-              index: i,
-              type: 'sell',
-              price: candles[i].close,
-              time: candles[i].time,
-              reason: 'SMA crossover reverse'
-            });
+          const diff = fastSum / fastMa - slowSum / slowMa;
+          if (prevDiff <= 0 && diff > 0) {
+            newSignals.push({ index: i, type: 'buy', price: candles[i].close, time: candles[i].time, reason: 'Media rápida cruzó al alza' });
+          } else if (prevDiff >= 0 && diff < 0) {
+            newSignals.push({ index: i, type: 'sell', price: candles[i].close, time: candles[i].time, reason: 'Media rápida cruzó a la baja' });
           }
+          prevDiff = diff;
         }
         break;
-    }
-    
-    return [...signals, ...newSignals];
-  };
-
-  // Calcular rendimiento del backtest
-  const calculatePerformance = (signals) => {
-    if (signals.length === 0) {
-      return { totalTrades: 0, winRate: 0, profit: 0, finalBalance: 10000 };
-    }
-    
-    let totalTrades = signals.length;
-    let winningTrades = 0;
-    let losingTrades = 0;
-    let totalProfit = 0;
-    
-    // Simular P&L de las señales
-    for (let i = 0; i < signals.length; i++) {
-      const signal = signals[i];
-      // Simulación: 40% de acierto en promedio
-      const isWin = Math.random() > 0.6;
-      
-      if (isWin) {
-        winningTrades++;
-        totalProfit += Math.random() * 200 + 50; // Ganancia entre 50-250
-        losingTrades--;
-      } else {
-        losingTrades++;
-        totalProfit -= Math.random() * 100; // Pérdida entre 0-100
       }
     }
-    
+
+    return newSignals;
+  };
+
+  const emaSimple = (values, period) => {
+    const k = 2 / (period + 1);
+    let prev = values.slice(0, Math.min(period, values.length)).reduce((a, b) => a + b, 0) / Math.min(period, values.length);
+    for (let i = period; i < values.length; i++) prev = values[i] * k + prev * (1 - k);
+    return prev;
+  };
+
+  // Calcular rendimiento del backtest usando los precios de entrada/salida
+  const calculatePerformance = (signals) => {
+    const initialCapital = 10000;
+    if (!signals || signals.length === 0) {
+      return { totalTrades: 0, winRate: 0, profit: 0, finalBalance: initialCapital };
+    }
+
+    let balance = initialCapital;
+    let entry = null;
+    let totalTrades = 0;
+    let winningTrades = 0;
+
+    for (const signal of signals) {
+      if (signal.type === 'buy' && entry === null) {
+        entry = signal.price;
+      } else if (signal.type === 'sell' && entry !== null) {
+        const pnl = balance * ((signal.price - entry) / entry);
+        balance += pnl;
+        totalTrades++;
+        if (pnl > 0) winningTrades++;
+        entry = null;
+      }
+    }
+
+    const profit = balance - initialCapital;
     const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
-    
     return {
       totalTrades,
       winRate: Math.round(winRate * 100) / 100,
-      profit: Math.round(totalProfit * 100) / 100,
-      finalBalance: Math.round((10000 + totalProfit) * 100) / 100
+      profit: Math.round(profit * 100) / 100,
+      finalBalance: Math.round(balance * 100) / 100
     };
   };
 
@@ -329,7 +298,7 @@ function StrategySimulator() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                 <div>
                   <p style={{ margin: '5px 0', color: 'var(--text-primary)' }}>Total de Operaciones</p>
-                  <h3 style={{ margin: '0', color: winningTrades > losingTrades ? 'var(--success)' : 'var(--danger)' }}>{backtestResults.totalTrades}</h3>
+                  <h3 style={{ margin: '0', color: backtestResults.winRate > 50 ? 'var(--success)' : 'var(--danger)' }}>{backtestResults.totalTrades}</h3>
                 </div>
                 <div>
                   <p style={{ margin: '5px 0', color: 'var(--text-primary)' }}>Rendimiento</p>

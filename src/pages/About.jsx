@@ -8,14 +8,14 @@ function About() {
       </h1>
       
       <div style={{ background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '12px', padding: '30px' }}>
-        <h2 style={{ color: 'var(--text-primary)', margin: '0 0 20px 0' }>¿Qué es esta plataforma?</h2>
+        <h2 style={{ color: 'var(--text-primary)', margin: '0 0 20px 0' }}>¿Qué es esta plataforma?</h2>
         
         <p style={{ margin: '0 0 15px 0', color: 'var(--text-secondary)' }}>
           TradingView Personal PWA es una plataforma de análisis financiero gratuita y de código abierto
           que te permite reemplazar Tradingview y openMarket sin las restricciones de pago.
         </p>
         
-        <h3 style={{ color: 'var(--accent)', margin: '20px 0 10px 0' }>Características Principales</h3>
+        <h3 style={{ color: 'var(--accent)', margin: '20px 0 10px 0' }}>Características Principales</h3>
         
         <ul style={{
           margin: '0 0 15px 0',
@@ -33,7 +33,7 @@ function About() {
           <li>🧪 Simulador de estrategias con backtesting</li>
         </ul>
         
-        <h3 style={{ color: 'var(--accent)', margin: '20px 0 10px 0' }>Tecnologías Utilizadas</h3>
+        <h3 style={{ color: 'var(--accent)', margin: '20px 0 10px 0' }}>Tecnologías Utilizadas</h3>
         
         <p style={{ margin: '0 0 15px 0', color: 'var(--text-secondary)' }}>
           - <strong>Frontend:</strong> React 18 + Vite + TypeScript
@@ -51,7 +51,7 @@ function About() {
           - <strong>Almacenamiento:</strong> localStorage para layouts
         </p>
         
-        <h3 style={{ color: 'var(--accent)', margin: '20px 0 10px 0' }>API Key de Gemini</h3>
+        <h3 style={{ color: 'var(--accent)', margin: '20px 0 10px 0' }}>API Key de Gemini</h3>
         
         <p style={{ margin: '0 0 10px 0', color: 'var(--text-secondary)' }}>
           El proyecto usa la API gratuita de Google Gemini. Para usar la IA:
@@ -68,7 +68,7 @@ function About() {
         </ul>
         
         <div style={{ background: 'var(--bg-tertiary)', borderRadius: '8px', padding: '15px', marginTop: '20px' }}>
-          <h4 style={{ margin: '0 0 10px 0', color: 'var(--accent)' }>Versión</h4>
+          <h4 style={{ margin: '0 0 10px 0', color: 'var(--accent)' }}>Versión</h4>
           <p style={{ margin: '0', color: 'var(--text-secondary)' }}>Versión 1.0.0 - Projeto Jayu Capital Labs</p>
         </div>
       </div>
